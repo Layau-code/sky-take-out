@@ -6,6 +6,7 @@ import com.sky.result.PageResult;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -26,4 +27,10 @@ public interface EmployeeMapper {
     void insert(Employee employee);
 
     List<Employee> pageQuery(EmployeePageQueryDTO employeePageQueryDTO);
+//    @Update("UPDATE employee SET status = #{status} WHERE id = #{id}")
+//    void startOrStop(Integer status, Long id);
+
+    void update(Employee employee);
+@Select("select * from employee where id = #{id}")
+    Employee getById(Long id);
 }

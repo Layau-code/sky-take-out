@@ -78,7 +78,7 @@ public class EmployeeController {
 
 
     //新增员工
-    @PostMapping
+    @PostMapping()
     @ApiOperation("新增员工")
     public Result<String> save(@RequestBody EmployeeDTO employeeDTO){
         log.info("新增员工：{}",employeeDTO);
@@ -93,5 +93,34 @@ public class EmployeeController {
         log.info("员工分页查询：{}",employeePageQueryDTO);
 
         return  employeeService.page(employeePageQueryDTO);
+    }
+
+    //启用禁用员工账号
+    @PostMapping("/status/{status}")
+    @ApiOperation("启用禁用员工账号")
+    public Result<String> startOrStop(@PathVariable Integer status,Long id){
+        log.info("启用禁用员工账号：{}，{}",status,id);
+
+        employeeService.startOrStop(status,id);
+        return Result.success();
+    }
+    //查询回显
+    @GetMapping("/{id}")
+    @ApiOperation("查询回显")
+    public Result<Employee> getById(@PathVariable Long id){
+        log.info("查询回显：{}",id);
+
+        Employee employee = employeeService.getById(id);
+        return Result.success(employee);
+    }
+
+    //修改员工信息
+    @PutMapping
+    @ApiOperation("修改员工信息")
+    public Result<String> update(@RequestBody EmployeeDTO employeeDTO){
+        log.info("修改员工信息：{}",employeeDTO);
+
+        employeeService.update(employeeDTO);
+        return Result.success();
     }
 }
