@@ -11,4 +11,6 @@ public interface SetmealDishMapper {
 
 
     List<Long> getSetmealIdsByDishIds(Long[] ids);
+
+
 }
