@@ -137,5 +137,10 @@ public class DishServiceImpl implements DishService {
                 status(status).build();
         dishMapper.update(dish);
     }
+
+    @Override
+    public List<Dish> list(Integer categoryId) {
+        return dishMapper.list(categoryId);
+    }
 }
 ;

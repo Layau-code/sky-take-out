@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.SetmealMapper">
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into setmeal
+        (name, category_id, price, status, description, image, create_time, update_time, create_user, update_user)
+        values
+        (#{name},#{categoryId},#{price},#{status},#{description},#{image},#{createTime},#{updateTime},#{createUser},#{updateUser})
+    </insert>
+    <insert id="insertBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into setmeal_dish (setmeal_id, dish_id, name, price, copies)
+        values
+        <foreach collection="setmealDishes" item="item" separator=",">
+            (#{item.setmealId}, #{item.dishId}, #{item.name}, #{item.price}, #{item.copies})
+        </foreach>
+    </insert>
+    <update id="setStatus">
+        update setmeal
+        set status = #{status}
+        where id = #{id}
+    </update>
+    <update id="update">
+        update setmeal
+        <set>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="categoryId != null">
+                category_id = #{categoryId},
+            </if>
+            <if test="price != null">
+                price = #{price},
+            </if>
+            <if test="image != null">
+                image = #{image},
+            </if>
+            <if test="description != null">
+                description = #{description},
+           </if>
+        </set>
+    </update>
+    <delete id="deleteBatch">
+        delete from setmeal where id in
+        <foreach collection="ids" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+
+
+    <select id="pageQuery" resultType="com.sky.vo.SetmealVO">
+    select *,c.name as  categoryName from setmeal s left join category c
+             on s.category_id = c.id
+             <where>
+                 <if test="categoryId != null">
+                     s.category_id = #{categoryId}
+                 </if>
+                 <if test="status != null">
+                     and s.status = #{status}
+                 </if>
+                 <if test="name != null and name != ''">
+                     and s.name like concat('%',#{name},'%')
+                 </if>
+             </where>
+    order by c.create_time desc
+    </select>
+</mapper>
