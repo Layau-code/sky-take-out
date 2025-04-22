@@ -22,7 +22,10 @@ public interface DishMapper {
      */
     @Select("select count(id) from dish where category_id = #{categoryId}")
     Integer countByCategoryId(Long categoryId);
-
+    @Select("select status from dish where id = #{id}")
+    Dish getById(Long id);
+    @Select("select * from dish where id = #{id}")
+    Dish getDishById(Long id);
 
 
     @Autofill(OperationType.INSERT)
@@ -31,8 +34,7 @@ public interface DishMapper {
     Page<DishVO> pageQuery(DishPageQueryDTO dishPageQueryDTO);
 
 
-    @Select("select status from dish where id = #{id}")
-    Dish getById(Long id);
+
 
     @Delete("delete from dish where id = #{id}")
     void deleteById(Long id);
@@ -40,11 +42,10 @@ public interface DishMapper {
     void deleteByIds(Long[] ids);
 
 
-    @Select("select * from dish where id = #{id}")
-    Dish getDishById(Long id);
+
 
     @Autofill(OperationType.UPDATE)
     void update(Dish dish);
 
-    List<Dish> list(Integer categoryId);
+    List<Dish> list(Long categoryId);
 }

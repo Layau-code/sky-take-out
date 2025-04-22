@@ -11,4 +11,10 @@ sky:
     endpoint: oss-cn-beijing.aliyuncs.com
     access-key-id: LTAI5tCR8AkijhPsinEawaP5
     access-key-secret: 7KYTT0253N39BDKdbgawpf1dTeqW9M
-
+  redis:
+    host: 192.168.88.130
+    port: 6379
+    database: 1
+  wechat:
+    secret: 2bb6b4313b989b76f497148404e6727f
+    appid: wxfc892b4664fbd0bd
