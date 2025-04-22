@@ -11,6 +11,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -34,6 +35,7 @@ public class SetmealController {
 
     @PostMapping
     @ApiOperation("新增套餐")
+    @CacheEvict(cacheNames = "setmealCache", key ="#setmealDTO.getCategoryId()")
     public Result<String> save(@RequestBody SetmealDTO setmealDTO){
         log.info("套餐新增：{}",setmealDTO);
         setmealService.save(setmealDTO);
@@ -50,6 +52,7 @@ public class SetmealController {
     //设置套餐起售停售
     @PostMapping("/status/{status}")
     @ApiOperation("套餐起售停售")
+    @CacheEvict(cacheNames = "setmealCache",allEntries = true)
     public Result<String> startOrStop(@PathVariable Integer status,Long id){
         log.info("套餐起售停售：{}",status);
         setmealService.startOrStop(status,id);
