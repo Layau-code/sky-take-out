@@ -52,4 +52,12 @@ public class userController {
                 .build();
         return Result.success(userLoginVO);
     }
+
+    //用户登出接口
+    @PostMapping("/logout")
+    @ApiOperation("用户登出接口")
+    public Result<String> logout(){
+        log.info("用户登出");
+        return Result.success();
+    }
 }

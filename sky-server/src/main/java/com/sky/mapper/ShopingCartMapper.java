@@ -24,4 +24,6 @@ public interface ShopingCartMapper {
     void deleteById(Long currentId);
 
     void delete(ShoppingCart shoppingCart);
+
+    void insertBatch(List<ShoppingCart> shoppingCarts);
 }
