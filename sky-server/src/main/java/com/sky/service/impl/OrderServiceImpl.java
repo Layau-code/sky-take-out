@@ -3,7 +3,9 @@ package com.sky.service.impl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.context.BaseContext;
+import com.sky.dto.OrdersCancelDTO;
 import com.sky.dto.OrdersPageQueryDTO;
+import com.sky.dto.OrdersRejectionDTO;
 import com.sky.dto.OrdersSubmitDTO;
 import com.sky.entity.AddressBook;
 import com.sky.entity.OrderDetail;
@@ -16,6 +18,7 @@ import com.sky.mapper.ShopingCartMapper;
 import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
+import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
 import org.springframework.beans.BeanUtils;
@@ -129,8 +132,7 @@ public class OrderServiceImpl implements OrderService {
             orderVOList.add(orderVO);
         }
         //封装返回数据
-        PageResult pageResult = new PageResult(orders.getTotal(), orderVOList);
-        return pageResult;
+        return new PageResult(orders.getTotal(), orderVOList);
     }
 
 
@@ -178,9 +180,9 @@ public class OrderServiceImpl implements OrderService {
         if(orders == null){
             throw new RuntimeException("订单不存在");
         }
-        //校验订单状态，状态为待派送或者待接单，才可以取消，如果已经派送或者已经完成，不可以取消
-        if(!orders.getStatus().equals(Orders.PENDING_PAYMENT) && !orders.getStatus().equals(Orders.TO_BE_CONFIRMED)) {
-            throw new RuntimeException("订单状态不正确");
+        //校验订单状态
+        if(orderMapper.getById(id).getStatus()>2){
+            throw new RuntimeException("订单状态异常");
         }
         //如果订单状态为待接单，则调用微信退款接口
         if(orders.getStatus().equals(Orders.TO_BE_CONFIRMED)) {
@@ -198,4 +200,134 @@ public class OrderServiceImpl implements OrderService {
 
 
     }
+
+    @Override
+    public PageResult conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO) {
+        //设置分页参数
+        PageHelper.startPage(ordersPageQueryDTO.getPage(), ordersPageQueryDTO.getPageSize());
+        //分页查询订单信息
+        Page<Orders> orders = orderMapper.PageQuery(ordersPageQueryDTO);
+        //查询订单详细信息
+        List<OrderVO> orderVOList = new ArrayList<>();
+        for (Orders order : orders) {
+            Long orderId = order.getId();
+            List<OrderDetail> orderDetails = orderdetilMapper.queryByOrderId(orderId);
+            OrderVO orderVO = new OrderVO();
+            BeanUtils.copyProperties(order, orderVO);
+            orderVO.setOrderDetailList(orderDetails);
+            orderVOList.add(orderVO);
+        }
+        return new PageResult(orders.getTotal(), orderVOList);
+    }
+
+    @Override
+    public OrderStatisticsVO statistics() {
+        //查询待派送的订单数量
+        Integer confirmed = orderMapper.countStatus(Orders.CONFIRMED);
+        //查询待接单的订单数量
+        Integer toBeConfirmed = orderMapper.countStatus(Orders.TO_BE_CONFIRMED);
+
+        //查询派送中的订单数量
+        Integer deliveryInProgress = orderMapper.countStatus(Orders.DELIVERY_IN_PROGRESS);
+        OrderStatisticsVO orderStatisticsVO = OrderStatisticsVO.builder()
+                .toBeConfirmed(toBeConfirmed)
+                .confirmed(confirmed)
+                .deliveryInProgress(deliveryInProgress)
+                .build();
+        return orderStatisticsVO;
+    }
+
+    @Override
+    public void adminCancel(OrdersCancelDTO orderCancelDTO) throws Exception {
+        //查询订单信息
+        Orders orders =orderMapper.getById(orderCancelDTO.getId());
+        if(orders == null){
+            throw new RuntimeException("订单不存在");
+        }
+        //如果订单已经支付，需要退款
+        if(orders.getPayStatus().equals(Orders.PAID)){
+            //调用微信退款接口
+            WeChatPayUtil.refund(orders.getNumber(), orders.getNumber(), orders.getAmount(), orders.getAmount());
+        }
+        //修改订单状态为取消
+        orders.setStatus(Orders.CANCELLED);
+        //设置取消原因
+        orders.setCancelReason(orderCancelDTO.getCancelReason());
+        //设置取消时间
+        orders.setCancelTime(LocalDateTime.now());
+        orderMapper.update(orders);
+    }
+
+    @Override
+    public void complete(Long id) {
+        //如果订单不存在，抛出异常
+        if(orderMapper.getById(id) == null){
+            throw new RuntimeException("订单不存在");
+        }
+        if(orderMapper.getById(id).getStatus()!=4){
+            throw new RuntimeException("订单状态异常");
+        }
+        Orders orders = new Orders();
+        orders.setId(id);
+        //设置订单状态为已完成
+        orders.setStatus(Orders.COMPLETED);
+        //设置完成时间
+        orders.setDeliveryTime(LocalDateTime.now());
+        //更新订单信息
+        orderMapper.update(orders);
+    }
+
+    @Override
+    public void rejection(OrdersRejectionDTO orderRejectionDTO) {
+        Long id = orderRejectionDTO.getId();
+        //如果订单不存在，抛出异常
+        if(orderMapper.getById(id) == null){
+            throw new RuntimeException("订单不存在");
+        }
+        //只有订单状态为待接单或待派送才能拒绝,否则抛出异常
+        if(orderMapper.getById(id).getStatus()>2){
+            throw new RuntimeException("订单已经送出不能拒绝");
+        }
+        //更新订单状态为已拒绝
+        Orders orders = new Orders();
+        orders.setId(id);
+        orders.setStatus(Orders.CANCELLED);
+        orders.setRejectionReason(orderRejectionDTO.getRejectionReason());
+        //设置取消时间
+        orders.setCancelTime(LocalDateTime.now());
+        //更新数据库
+        orderMapper.update(orders);
+    }
+
+    @Override
+    public void confirm(Long id) {
+        if(orderMapper.getById(id) == null){
+            throw new RuntimeException("订单不存在");
+        }
+        if(orderMapper.getById(id).getStatus()!=2){
+            throw new RuntimeException("订单状态异常");
+        }
+        Orders orders = new Orders();
+        orders.setId(id);
+        orders.setStatus(Orders.CONFIRMED);
+        orderMapper.update(orders);
+
+    }
+
+    @Override
+    public void delivery(Long id) {
+        if(orderMapper.getById(id) == null){
+            throw new RuntimeException("订单不存在");
+        }
+        //只有订单状态为待接单才能派送,否则抛出异常
+        if(orderMapper.getById(id).getStatus()!=3){
+            throw new RuntimeException("订单状态异常");
+        }
+        Orders orders = new Orders();
+        orders.setId(id);
+        orders.setStatus(Orders.DELIVERY_IN_PROGRESS);
+        // orders.setDeliveryStatus(1);//立即送出
+        orderMapper.update(orders);
+    }
+    //查询订单详情
 }

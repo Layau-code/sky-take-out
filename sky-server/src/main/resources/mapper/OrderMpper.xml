@@ -52,6 +52,7 @@
                 user_name = #{userName},
             </if>
         </set>
+        where id = #{id}
     </update>
     <select id="PageQuery" resultType="com.sky.entity.Orders">
         select * from orders
@@ -75,5 +76,8 @@
     </select>
     <select id="getById" resultType="com.sky.entity.Orders">
         select * from orders where id=#{id}
+    </select>
+    <select id="countStatus" resultType="java.lang.Integer">
+        select count(id) from orders where status = #{status}
     </select>
 </mapper>
