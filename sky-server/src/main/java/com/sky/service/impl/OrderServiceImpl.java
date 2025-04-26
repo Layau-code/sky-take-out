@@ -1,7 +1,9 @@
 package com.sky.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import com.sky.WebSocket.WebSocketServer;
 import com.sky.context.BaseContext;
 import com.sky.dto.OrdersCancelDTO;
 import com.sky.dto.OrdersPageQueryDTO;
@@ -27,8 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class OrderServiceImpl implements OrderService {
@@ -45,6 +46,8 @@ public class OrderServiceImpl implements OrderService {
     private OrderMapper orderMapper;
     @Autowired
     private OrderdetilMapper orderdetilMapper;
+    @Autowired
+    private WebSocketServer webSocketServer;
 
     /*
     用户下单
@@ -328,6 +331,21 @@ public class OrderServiceImpl implements OrderService {
         orders.setStatus(Orders.DELIVERY_IN_PROGRESS);
         // orders.setDeliveryStatus(1);//立即送出
         orderMapper.update(orders);
+    }
+
+    @Override
+    public void reminder(Long id) {
+        //查询订单信息
+        Orders orders = orderMapper.getById(id);
+        if(orders == null){
+            throw new RuntimeException("订单不存在");
+        }
+        Map<Object, Object> map= new HashMap<>();
+        map.put("type",2);
+        map.put("orderId",id);
+        map.put("content" ,"订单号："+ orders.getNumber());
+
+        webSocketServer.sendToAllClient(JSON.toJSONString(map));
     }
     //查询订单详情
 }

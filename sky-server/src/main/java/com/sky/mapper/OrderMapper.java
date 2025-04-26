@@ -5,6 +5,9 @@ import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.entity.Orders;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 @Mapper
 public interface OrderMapper {
     void insert(Orders orderts);
@@ -16,4 +19,7 @@ public interface OrderMapper {
     void update(Orders orders);
 
     Integer countStatus(Integer status);
+
+
+    List<Orders>  getByStatusAndOrderTimeLT(Integer pendingPayment, LocalDateTime time);
 }
