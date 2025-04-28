@@ -17,4 +17,11 @@
     <select id="countTotalByDate" resultType="java.lang.Integer">
         select count(id) from user where create_time &lt;= #{endTime}
     </select>
+    <select id="countByMap" resultType="java.lang.Integer">
+        select count(id) from user
+        <where>
+            <if test="begin != null"> and create_time > #{begin} </if>
+            <if test="end != null"> and create_time &lt; #{end} </if>
+        </where>
+    </select>
 </mapper>
