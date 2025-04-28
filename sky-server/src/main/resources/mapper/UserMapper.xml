@@ -11,4 +11,10 @@
     <select id="getById" resultType="com.sky.entity.User">
         select * from user where id = #{id}
     </select>
+    <select id="countNewByDate" resultType="java.lang.Integer">
+        select count(id) from user where create_time between #{beginTime} and #{endTime}
+    </select>
+    <select id="countTotalByDate" resultType="java.lang.Integer">
+        select count(id) from user where create_time &lt;= #{endTime}
+    </select>
 </mapper>

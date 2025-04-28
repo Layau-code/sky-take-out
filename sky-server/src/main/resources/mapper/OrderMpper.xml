@@ -83,5 +83,22 @@
     <select id="getByStatusAndOrderTimeLT" resultType="com.sky.entity.Orders">
         select * from orders where status = #{pendingPayment} and order_time &lt; #{time}
     </select>
+    <select id="sumByDate" resultType="java.lang.Double">
+        select sum(amount) from orders where order_time between #{beginTime} and #{endTime} and status = 5
+    </select>
+    <select id="countOrdersByDate" resultType="java.lang.Integer">
+        select count(id) from orders where order_time between #{beginTime} and #{endTime}
+    </select>
+    <select id="countValidOrdersByDate" resultType="java.lang.Integer">
+        select count(id) from orders where order_time between #{beginTime} and #{endTime} and status = 5
+    </select>
+    <select id="getTop10" resultType="com.sky.dto.GoodsSalesDTO">
+        select od.name, sum(od.number) as number from order_detail od,orders o
+        where od.order_id = o.id and o.order_time between #{beginTime} and #{endTime}
+        and o.status = 5
+        group by od.name
+        order by number desc
+        limit 10
+    </select>
 
 </mapper>

@@ -1,11 +1,13 @@
 package com.sky.mapper;
 
 import com.github.pagehelper.Page;
+import com.sky.dto.GoodsSalesDTO;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.entity.Orders;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -31,5 +33,11 @@ public interface OrderMapper {
     Orders getByNumber(String orderNumber);
 
 
+    Double sumByDate(LocalDateTime beginTime, LocalDateTime endTime);
 
+    Integer countOrdersByDate(LocalDateTime beginTime, LocalDateTime endTime);
+
+    Integer countValidOrdersByDate(LocalDateTime beginTime, LocalDateTime endTime);
+
+    List<GoodsSalesDTO> getTop10(LocalDateTime beginTime, LocalDateTime endTime);
 }
